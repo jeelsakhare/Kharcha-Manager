@@ -33,4 +33,10 @@ jobs:
           EOF
       - name: Generate android folder and build
         run: |
-          flutter create
+          flutter create --platforms=android --project-name kharcha_manager --org com.kharcha "$PWD"
+          flutter pub get
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kharcha-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
