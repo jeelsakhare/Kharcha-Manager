@@ -15,12 +15,22 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Force newer compileSdk for old plugins
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/compilesdk.gradle <<'EOF'
+          allprojects {
+            afterEvaluate { p ->
+              def ext = p.extensions.findByName('android')
+              if (ext != null && p.name != 'app') {
+                def cur = ext.compileSdk
+                if (cur == null || cur < 36) {
+                  ext.compileSdk = 36
+                }
+              }
+            }
+          }
+          EOF
       - name: Generate android folder and build
         run: |
-          flutter create --platforms=android --project-name kharcha_manager --org com.kharcha .
-          flutter pub get
-          flutter build apk --release
-      - uses: actions/upload-artifact@v4
-        with:
-          name: kharcha-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          flutter create
