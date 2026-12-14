@@ -8,10 +8,10 @@ import 'l10n.dart';
 /// ====== YAHAN APNI SETTINGS DAALNI HAI (README / chat ke steps dekho) ======
 /// Google Apps Script "Web app" ka URL. Khali ('') rakhoge to app kuch bhi bahar nahi bhejegi
 /// aur register screen bhi nahi dikhegi.
-const String kBackendUrl = '';
+const String kBackendUrl = 'https://script.google.com/macros/s/AKfycbz3mWVfL-D3dYOyB6jzLRpiOvLFx0ddQ67my2gs_fdg437M3i3vLsWd5vHJLEWD5Kdc/exec';
 
 /// Google Script me bhi yahi same password (token) daalna hai. Koi bhi lamba random text rakh lo.
-const String kBackendToken = 'CHANGE_ME_SECRET';
+const String kBackendToken = 'Jeel@5335';
 
 /// Jab bhi nayi version banao, yahan bhi number badal dena.
 const String kAppVersion = '1.1.0';
