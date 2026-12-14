@@ -100,7 +100,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LangBuilder(builder: _build);
+
+  Widget _build(BuildContext context) {
     final editing = widget.expense != null;
     final amountEntered = (double.tryParse(_amt.text.replaceAll(',', '').trim()) ?? 0) > 0;
     return Scaffold(

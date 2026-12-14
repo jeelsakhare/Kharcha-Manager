@@ -33,7 +33,9 @@ class _DashboardTabState extends State<DashboardTab> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LangBuilder(builder: _build);
+
+  Widget _build(BuildContext context) {
     return SafeArea(
       child: ValueListenableBuilder<int>(
         valueListenable: dataVersion,

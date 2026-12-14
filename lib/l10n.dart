@@ -1,10 +1,10 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 final ValueNotifier<String> appLang = ValueNotifier<String>('en');
 const langNames = {'en': 'English', 'hi': 'हिन्दी', 'gu': 'ગુજરાતી'};
 
 String t(String key, [Map<String, String>? args]) {
-  var s = _tr[appLang.value]?[key] ?? _tr['en']![key] ?? key;
+  var s = _tr[appLang.value]?[key] ?? _trReg[appLang.value]?[key] ?? _tr['en']![key] ?? _trReg['en']![key] ?? key;
   if (args != null) {
     args.forEach((k, v) => s = s.replaceAll('{$k}', v));
   }
@@ -294,5 +294,71 @@ const _tr = <String, Map<String, String>>{
     'save_phone': 'ફોનમાં સેવ કરો',
     'saved': 'સેવ થઈ ગઈ ✅',
     'share_opt': 'શેર કરો (WhatsApp / Drive / Gmail)',
+  },
+};
+
+/// Jo screen isse wrap hoti hai wo language badalte hi khud refresh ho jati hai.
+class LangBuilder extends StatelessWidget {
+  final WidgetBuilder builder;
+  const LangBuilder({super.key, required this.builder});
+  @override
+  Widget build(BuildContext context) =>
+      ValueListenableBuilder<String>(valueListenable: appLang, builder: (c, _, __) => builder(c));
+}
+
+const _trReg = <String, Map<String, String>>{
+  'en': {
+    'reg_title': 'Welcome!',
+    'reg_intro': 'Share your details with the developer (optional). It helps improve the app.',
+    'reg_name': 'Your name',
+    'reg_mobile': 'Mobile number',
+    'reg_collect': 'Shared: your name, mobile number, phone model, Android version, app version, language, and basic usage (app opens, number of entries, use of export/import).',
+    'reg_not': 'NOT shared: your expense amounts, categories and notes. They stay only on your phone.',
+    'reg_consent': 'I agree to share the above details with the developer (Jeel Sakhare). I can stop this anytime in Settings.',
+    'reg_btn': 'Continue',
+    'reg_skip': 'Skip for now',
+    'err_name': 'Enter your name',
+    'err_mobile': 'Enter a valid mobile number',
+    'set_privacy': 'Data sharing with developer',
+    'privacy_on': 'ON - tap to stop',
+    'privacy_off': 'OFF - tap to share your details',
+    'privacy_stop_q': 'Stop sharing?',
+    'privacy_stop_body': 'Your details will no longer be sent. Data already sent stays with the developer; ask them to delete it if you want.',
+  },
+  'hi': {
+    'reg_title': 'स्वागत है!',
+    'reg_intro': 'अपनी जानकारी डेवलपर के साथ साझा करें (वैकल्पिक)। इससे ऐप को बेहतर बनाने में मदद मिलती है।',
+    'reg_name': 'आपका नाम',
+    'reg_mobile': 'मोबाइल नंबर',
+    'reg_collect': 'साझा होगा: आपका नाम, मोबाइल नंबर, फ़ोन का मॉडल, Android वर्ज़न, ऐप वर्ज़न, भाषा और बुनियादी उपयोग (ऐप कितनी बार खोला, एंट्री की संख्या, export/import का उपयोग)।',
+    'reg_not': 'साझा नहीं होगा: आपके खर्चे की राशि, श्रेणी और नोट। ये सिर्फ़ आपके फ़ोन में रहते हैं।',
+    'reg_consent': 'मैं ऊपर की जानकारी डेवलपर (Jeel Sakhare) के साथ साझा करने के लिए सहमत हूँ। मैं इसे कभी भी सेटिंग्स में बंद कर सकता/सकती हूँ।',
+    'reg_btn': 'आगे बढ़ें',
+    'reg_skip': 'अभी छोड़ें',
+    'err_name': 'अपना नाम डालें',
+    'err_mobile': 'सही मोबाइल नंबर डालें',
+    'set_privacy': 'डेवलपर के साथ डेटा साझा करना',
+    'privacy_on': 'चालू - बंद करने के लिए टैप करें',
+    'privacy_off': 'बंद - जानकारी साझा करने के लिए टैप करें',
+    'privacy_stop_q': 'साझा करना बंद करें?',
+    'privacy_stop_body': 'आपकी जानकारी अब नहीं भेजी जाएगी। जो डेटा पहले भेजा जा चुका है वह डेवलपर के पास रहेगा; चाहें तो उनसे हटाने को कहें।',
+  },
+  'gu': {
+    'reg_title': 'સ્વાગત છે!',
+    'reg_intro': 'તમારી માહિતી ડેવલપર સાથે શેર કરો (વૈકલ્પિક). તેનાથી એપ સુધારવામાં મદદ મળે છે.',
+    'reg_name': 'તમારું નામ',
+    'reg_mobile': 'મોબાઇલ નંબર',
+    'reg_collect': 'શેર થશે: તમારું નામ, મોબાઇલ નંબર, ફોનનું મોડલ, Android વર્ઝન, એપ વર્ઝન, ભાષા અને મૂળભૂત ઉપયોગ (એપ કેટલી વાર ખોલી, એન્ટ્રીની સંખ્યા, export/import નો ઉપયોગ).',
+    'reg_not': 'શેર નહીં થાય: તમારા ખર્ચની રકમ, શ્રેણી અને નોંધ. તે ફક્ત તમારા ફોનમાં જ રહે છે.',
+    'reg_consent': 'હું ઉપરની માહિતી ડેવલપર (Jeel Sakhare) સાથે શેર કરવા સંમત છું. હું તેને ક્યારેય પણ સેટિંગ્સમાં બંધ કરી શકું છું.',
+    'reg_btn': 'આગળ વધો',
+    'reg_skip': 'હમણાં છોડો',
+    'err_name': 'તમારું નામ નાખો',
+    'err_mobile': 'સાચો મોબાઇલ નંબર નાખો',
+    'set_privacy': 'ડેવલપર સાથે ડેટા શેરિંગ',
+    'privacy_on': 'ચાલુ - બંધ કરવા ટેપ કરો',
+    'privacy_off': 'બંધ - માહિતી શેર કરવા ટેપ કરો',
+    'privacy_stop_q': 'શેરિંગ બંધ કરવું છે?',
+    'privacy_stop_body': 'તમારી માહિતી હવે મોકલાશે નહીં. અગાઉ મોકલાયેલો ડેટા ડેવલપર પાસે રહેશે; ઇચ્છો તો તેમને ડિલીટ કરવા કહો.',
   },
 };

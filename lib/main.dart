@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'add_expense.dart';
+import 'analytics.dart';
 import 'dashboard_tab.dart';
 import 'db.dart';
 import 'expenses_tab.dart';
 import 'l10n.dart';
+import 'register_screen.dart';
 import 'tools_tab.dart';
-
-int lastTab = 0;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final saved = await AppDb.I.getSetting('lang');
   if (saved != null && langNames.containsKey(saved)) appLang.value = saved;
+  Analytics.sync(); // sirf unka data jata hai jinhone consent diya hai
   runApp(const KharchaApp());
 }
 
@@ -22,14 +23,13 @@ class KharchaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<String>(
       valueListenable: appLang,
-      builder: (_, lang, __) => MaterialApp(
+      builder: (_, __, ___) => MaterialApp(
         title: t('app_name'),
         debugShowCheckedModeBanner: false,
         theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.teal, brightness: Brightness.light),
         darkTheme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.teal, brightness: Brightness.dark),
         themeMode: ThemeMode.system,
-        // key badalne se poori app nayi language me dobara ban jati hai
-        home: Home(key: ValueKey(lang)),
+        home: const Home(),
       ),
     );
   }
@@ -42,10 +42,24 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  int _i = lastTab;
+  int _i = 0;
 
   @override
-  Widget build(BuildContext context) {
+  void initState() {
+    super.initState();
+    // Pehli baar: register screen (sirf tab jab backend URL set ho)
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (kBackendUrl.isEmpty) return;
+      final asked = await AppDb.I.getSetting('asked');
+      if (asked == 'yes' || !mounted) return;
+      Navigator.push(context, MaterialPageRoute(fullscreenDialog: true, builder: (_) => const RegisterScreen()));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => LangBuilder(builder: _build);
+
+  Widget _build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(index: _i, children: const [ExpensesTab(), DashboardTab(), ToolsTab()]),
       floatingActionButton: _i == 2
@@ -57,10 +71,7 @@ class _HomeState extends State<Home> {
             ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _i,
-        onDestinationSelected: (v) => setState(() {
-          _i = v;
-          lastTab = v;
-        }),
+        onDestinationSelected: (v) => setState(() => _i = v),
         destinations: [
           NavigationDestination(icon: const Icon(Icons.receipt_long_outlined), selectedIcon: const Icon(Icons.receipt_long), label: t('tab_expenses')),
           NavigationDestination(icon: const Icon(Icons.dashboard_outlined), selectedIcon: const Icon(Icons.dashboard), label: t('tab_dashboard')),

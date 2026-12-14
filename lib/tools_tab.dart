@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'analytics.dart';
 import 'db.dart';
 import 'export_service.dart';
 import 'import_service.dart';
 import 'l10n.dart';
+import 'register_screen.dart';
 
 class ToolsTab extends StatefulWidget {
   const ToolsTab({super.key});
@@ -13,6 +15,38 @@ class ToolsTab extends StatefulWidget {
 
 class _ToolsTabState extends State<ToolsTab> {
   bool _busy = false;
+  bool _share = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadShare();
+  }
+
+  Future<void> _loadShare() async {
+    final v = await Analytics.consented();
+    if (mounted) setState(() => _share = v);
+  }
+
+  Future<void> _privacy() async {
+    if (_share) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(t('privacy_stop_q')),
+          content: Text(t('privacy_stop_body')),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('no'))),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t('yes'))),
+          ],
+        ),
+      );
+      if (ok == true) await Analytics.stop();
+    } else {
+      await Navigator.push(context, MaterialPageRoute(fullscreenDialog: true, builder: (_) => const RegisterScreen()));
+    }
+    _loadShare();
+  }
 
   void _snack(String s) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s)));
 
@@ -124,6 +158,7 @@ class _ToolsTabState extends State<ToolsTab> {
       if (ok != true) return;
       final r = await AppDb.I.importMany(rows);
       notifyDataChanged();
+      Analytics.event('import');
       _snack(t('import_done', {'a': '${r.added}', 's': '${r.skipped}'}));
     } catch (e) {
       _snack(t('import_err', {'e': '$e'}));
@@ -133,7 +168,9 @@ class _ToolsTabState extends State<ToolsTab> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LangBuilder(builder: _build);
+
+  Widget _build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return SafeArea(
       child: Column(
@@ -154,6 +191,13 @@ class _ToolsTabState extends State<ToolsTab> {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: _pickLang,
                 ),
+                if (kBackendUrl.isNotEmpty)
+                  ListTile(
+                    leading: const Icon(Icons.shield_outlined),
+                    title: Text(t('set_privacy')),
+                    subtitle: Text(_share ? t('privacy_on') : t('privacy_off')),
+                    onTap: _privacy,
+                  ),
                 const Divider(),
                 ListTile(
                   leading: const Icon(Icons.upload_file),
@@ -250,7 +294,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LangBuilder(builder: _build);
+
+  Widget _build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(t('categories'))),
       floatingActionButton: FloatingActionButton(onPressed: _add, child: const Icon(Icons.add)),

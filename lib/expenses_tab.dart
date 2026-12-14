@@ -44,7 +44,9 @@ class _ExpensesTabState extends State<ExpensesTab> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LangBuilder(builder: _build);
+
+  Widget _build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return SafeArea(
       child: Column(

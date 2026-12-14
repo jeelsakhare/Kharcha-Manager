@@ -111,6 +111,11 @@ class AppDb {
   }
 
   // ---------- expenses ----------
+  Future<int> expenseCount() async {
+    final d = await db;
+    return Sqflite.firstIntValue(await d.rawQuery('SELECT COUNT(*) FROM expenses')) ?? 0;
+  }
+
   Future<void> insert(Expense e) async {
     final d = await db;
     await d.insert('expenses', e.toMap()..remove('id'));

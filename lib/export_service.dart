@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
+import 'analytics.dart';
 import 'db.dart';
 import 'l10n.dart';
 
@@ -37,6 +38,7 @@ class ExportService {
         final c = a.date.compareTo(b.date);
         return c != 0 ? c : (a.id ?? 0).compareTo(b.id ?? 0);
       });
+    Analytics.event(pdf ? 'export_pdf' : 'export_xlsx');
     if (pdf) {
       await _deliver(ctx, '$name.pdf', await _pdfBytes(title, sorted), 'application/pdf');
     } else {
