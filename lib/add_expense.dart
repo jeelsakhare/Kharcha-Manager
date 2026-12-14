@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import 'db.dart';
+import 'l10n.dart';
 
 class AddExpenseScreen extends StatefulWidget {
   final Expense? expense; // edit mode
@@ -43,12 +43,15 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     return showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Naya category'),
-        content: TextField(controller: c, autofocus: true, textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(hintText: 'e.g. Gym, Movie, Gift')),
+        title: Text(t('new_cat')),
+        content: TextField(
+            controller: c,
+            autofocus: true,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(hintText: t('new_cat_hint'))),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, c.text), child: const Text('Add')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(t('cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, c.text), child: Text(t('add'))),
         ],
       ),
     );
@@ -56,8 +59,8 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
 
   Future<void> _save({bool again = false}) async {
     final a = double.tryParse(_amt.text.replaceAll(',', '').trim());
-    if (a == null || a <= 0) return _snack('Sahi amount dalo');
-    if (_cat == null) return _snack('Category chuno');
+    if (a == null || a <= 0) return _snack(t('err_amount'));
+    if (_cat == null) return _snack(t('err_cat'));
     final e = Expense(id: widget.expense?.id, date: _date, amount: a, category: _cat!, note: _note.text.trim());
     if (e.id == null) {
       await AppDb.I.insert(e);
@@ -72,7 +75,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         _note.clear();
         _cat = null;
       });
-      _snack('Add ho gaya ✅ — ab agla dalo');
+      _snack(t('added_next'));
     } else {
       Navigator.pop(context);
     }
@@ -82,10 +85,10 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete karna hai?'),
+        title: Text(t('del_q')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Nahi')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Haan, delete')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t('no'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t('del_yes'))),
         ],
       ),
     );
@@ -102,7 +105,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     final amountEntered = (double.tryParse(_amt.text.replaceAll(',', '').trim()) ?? 0) > 0;
     return Scaffold(
       appBar: AppBar(
-        title: Text(editing ? 'Kharcha edit karo' : 'Kharcha add karo'),
+        title: Text(editing ? t('edit_title') : t('add_title')),
         actions: [if (editing) IconButton(onPressed: _delete, icon: const Icon(Icons.delete_outline))],
       ),
       body: ListView(
@@ -114,7 +117,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
             style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
-            decoration: const InputDecoration(prefixText: '₹ ', labelText: 'Amount', border: OutlineInputBorder()),
+            decoration: InputDecoration(prefixText: '₹ ', labelText: t('amount'), border: const OutlineInputBorder()),
             onChanged: (_) => setState(() {}),
           ),
           AnimatedSize(
@@ -127,10 +130,10 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                     key: ValueKey(_cat),
                     value: _cat,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Kis cheez pe kharch kiya?', border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: t('cat_q'), border: const OutlineInputBorder()),
                     items: [
-                      ..._cats.map((c) => DropdownMenuItem(value: c, child: Text('${catEmoji(c)}  $c'))),
-                      const DropdownMenuItem(value: '__new__', child: Text('➕  Naya category add karo')),
+                      ..._cats.map((c) => DropdownMenuItem(value: c, child: Text('${catEmoji(c)}  ${catLabel(c)}'))),
+                      DropdownMenuItem(value: '__new__', child: Text('➕  ${t('new_cat_opt')}')),
                     ],
                     onChanged: (v) async {
                       if (v == '__new__') {
@@ -148,7 +151,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                   const SizedBox(height: 16),
                   TextField(
                     controller: _note,
-                    decoration: const InputDecoration(labelText: 'Note (optional)', border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: t('note_opt'), border: const OutlineInputBorder()),
                   ),
                   const SizedBox(height: 16),
                   OutlinedButton.icon(
@@ -158,15 +161,15 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                       if (d != null) setState(() => _date = d);
                     },
                     icon: const Icon(Icons.calendar_today),
-                    label: Text('Date: ${DateFormat('dd MMM yyyy').format(_date)}'),
+                    label: Text(t('date_lbl', {'d': fmtDate(_date)})),
                   ),
                   const SizedBox(height: 24),
-                  FilledButton(onPressed: _save, child: const Padding(padding: EdgeInsets.all(12), child: Text('Save'))),
+                  FilledButton(onPressed: _save, child: Padding(padding: const EdgeInsets.all(12), child: Text(t('save')))),
                   if (!editing) ...[
                     const SizedBox(height: 8),
                     OutlinedButton(
                         onPressed: () => _save(again: true),
-                        child: const Padding(padding: EdgeInsets.all(12), child: Text('Save + ek aur add karo'))),
+                        child: Padding(padding: const EdgeInsets.all(12), child: Text(t('save_again')))),
                   ],
                 ],
               ],

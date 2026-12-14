@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'db.dart';
+import 'l10n.dart';
 
 class _Data {
   final Map<int, double> years, months;
@@ -60,10 +61,10 @@ class _DashboardTabState extends State<DashboardTab> {
                   Expanded(
                     child: DropdownButtonFormField<int>(
                       value: _month,
-                      decoration: const InputDecoration(labelText: 'Month', border: OutlineInputBorder()),
+                      decoration: InputDecoration(labelText: t('month'), border: const OutlineInputBorder()),
                       items: [
-                        const DropdownMenuItem(value: 0, child: Text('Poora saal')),
-                        for (var i = 1; i <= 12; i++) DropdownMenuItem(value: i, child: Text(monthNames[i - 1])),
+                        DropdownMenuItem(value: 0, child: Text(t('whole_year'))),
+                        for (var i = 1; i <= 12; i++) DropdownMenuItem(value: i, child: Text(mName(i))),
                       ],
                       onChanged: (v) => setState(() => _month = v!),
                     ),
@@ -73,7 +74,7 @@ class _DashboardTabState extends State<DashboardTab> {
                     width: 120,
                     child: DropdownButtonFormField<int>(
                       value: _year,
-                      decoration: const InputDecoration(labelText: 'Year', border: OutlineInputBorder()),
+                      decoration: InputDecoration(labelText: t('year'), border: const OutlineInputBorder()),
                       items: [for (final y in years) DropdownMenuItem(value: y, child: Text('$y'))],
                       onChanged: (v) => setState(() => _year = v!),
                     ),
@@ -85,21 +86,21 @@ class _DashboardTabState extends State<DashboardTab> {
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(_month == 0 ? '$_year ka total kharch' : '${monthNames[_month - 1]} $_year ka total kharch'),
+                      Text(t('total_for', {'p': _month == 0 ? '$_year' : '${mName(_month)} $_year'})),
                       Text(money(total), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
-                      if (avg != null) Text('Daily average: $avg'),
+                      if (avg != null) Text(t('daily_avg', {'v': avg})),
                     ]),
                   ),
                 ),
-                _section(ctx, 'Month on month graph ($_year)', _bars(ctx, d.months)),
+                _section(ctx, t('mom_graph', {'y': '$_year'}), _bars(ctx, d.months)),
                 _section(
                   ctx,
-                  _month == 0 ? 'Category-wise ($_year)' : 'Category-wise (${monthNames[_month - 1]} $_year)',
-                  d.cats.isEmpty ? const Padding(padding: EdgeInsets.all(16), child: Text('Is period me koi data nahi.')) : _pie(ctx, d.cats, total),
+                  t('cat_wise', {'p': _month == 0 ? '$_year' : '${mName(_month)} $_year'}),
+                  d.cats.isEmpty ? Padding(padding: const EdgeInsets.all(16), child: Text(t('no_data_period'))) : _pie(ctx, d.cats, total),
                 ),
                 _section(
                   ctx,
-                  'Year-wise kharch',
+                  t('year_wise'),
                   Column(children: [
                     for (final y in d.years.keys.toList().reversed)
                       ListTile(
@@ -112,12 +113,12 @@ class _DashboardTabState extends State<DashboardTab> {
                       const Divider(),
                       ListTile(
                         dense: true,
-                        title: const Text('Ab tak kul'),
+                        title: Text(t('till_now')),
                         trailing: Text(money(d.years.values.fold(0.0, (a, b) => a + b)),
                             style: const TextStyle(fontWeight: FontWeight.bold)),
                       ),
                     ] else
-                      const Padding(padding: EdgeInsets.all(16), child: Text('Abhi koi data nahi.')),
+                      Padding(padding: const EdgeInsets.all(16), child: Text(t('no_data_yet'))),
                   ]),
                 ),
                 const SizedBox(height: 80),
@@ -162,7 +163,7 @@ class _DashboardTabState extends State<DashboardTab> {
               reservedSize: 28,
               getTitlesWidget: (v, meta) => SideTitleWidget(
                 axisSide: meta.axisSide,
-                child: Text(monthNames[v.toInt()].substring(0, 3), style: const TextStyle(fontSize: 10)),
+                child: Text(mShort(v.toInt() + 1), style: const TextStyle(fontSize: 9)),
               ),
             ),
           ),
@@ -170,7 +171,7 @@ class _DashboardTabState extends State<DashboardTab> {
         barTouchData: BarTouchData(
           touchTooltipData: BarTouchTooltipData(
             getTooltipItem: (g, gi, r, ri) => BarTooltipItem(
-                '${monthNames[g.x]}\n${money(r.toY)}', const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                '${mName(g.x + 1)}\n${money(r.toY)}', const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
           ),
         ),
         barGroups: [
@@ -216,7 +217,7 @@ class _DashboardTabState extends State<DashboardTab> {
             Row(children: [
               Container(width: 12, height: 12, decoration: BoxDecoration(color: _palette[i % _palette.length], shape: BoxShape.circle)),
               const SizedBox(width: 8),
-              Expanded(child: Text('${catEmoji(entries[i].key)} ${entries[i].key}')),
+              Expanded(child: Text('${catEmoji(entries[i].key)} ${catLabel(entries[i].key)}')),
               Text('${(entries[i].value / total * 100).toStringAsFixed(1)}%  '),
               Text(money(entries[i].value), style: const TextStyle(fontWeight: FontWeight.bold)),
             ]),

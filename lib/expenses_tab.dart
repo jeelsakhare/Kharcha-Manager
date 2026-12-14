@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'add_expense.dart';
 import 'db.dart';
 import 'export_service.dart';
+import 'l10n.dart';
 
 class ExpensesTab extends StatefulWidget {
   const ExpensesTab({super.key});
@@ -21,7 +21,7 @@ class _ExpensesTabState extends State<ExpensesTab> {
         initialDate: _month,
         firstDate: DateTime(2000),
         lastDate: DateTime(2100),
-        helpText: 'Us month ki koi bhi date chuno');
+        helpText: t('pick_month_help'));
     if (d != null) setState(() => _month = DateTime(d.year, d.month));
   }
 
@@ -29,11 +29,11 @@ class _ExpensesTabState extends State<ExpensesTab> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete karna hai?'),
-        content: Text('${e.category} • ${money(e.amount)}'),
+        title: Text(t('del_q')),
+        content: Text('${catLabel(e.category)} • ${money(e.amount)}'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Nahi')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t('no'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t('delete'))),
         ],
       ),
     );
@@ -57,18 +57,18 @@ class _ExpensesTabState extends State<ExpensesTab> {
                 Expanded(
                   child: TextButton(
                     onPressed: _pick,
-                    child: Text('${monthNames[_month.month - 1]} ${_month.year}',
+                    child: Text('${mName(_month.month)} ${_month.year}',
                         style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                   ),
                 ),
                 IconButton(onPressed: () => _shift(1), icon: const Icon(Icons.chevron_right)),
                 PopupMenuButton<String>(
                   icon: const Icon(Icons.download),
-                  tooltip: 'Is month ka data download',
+                  tooltip: t('dl_tooltip'),
                   onSelected: (v) => ExportService.exportMonth(context, _month.year, _month.month, pdf: v == 'pdf'),
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'pdf', child: Text('PDF download')),
-                    PopupMenuItem(value: 'xlsx', child: Text('Excel sheet download')),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(value: 'pdf', child: Text(t('dl_pdf'))),
+                    PopupMenuItem(value: 'xlsx', child: Text(t('dl_xlsx'))),
                   ],
                 ),
               ],
@@ -84,9 +84,7 @@ class _ExpensesTabState extends State<ExpensesTab> {
                   final list = snap.data!;
                   final total = list.fold(0.0, (s, e) => s + e.amount);
                   if (list.isEmpty) {
-                    return const Center(
-                        child: Text('Is month me abhi koi kharcha nahi.\nNeeche "Kharcha add karo" dabao 👇',
-                            textAlign: TextAlign.center));
+                    return Center(child: Text(t('empty_month'), textAlign: TextAlign.center));
                   }
                   final byDate = <String, List<Expense>>{};
                   for (final e in list) {
@@ -104,10 +102,10 @@ class _ExpensesTabState extends State<ExpensesTab> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                const Text('Is month ka total'),
+                                Text(t('month_total')),
                                 Text(money(total), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
                               ]),
-                              Text('${list.length} entries'),
+                              Text(t('entries', {'n': '${list.length}'})),
                             ],
                           ),
                         ),
@@ -118,7 +116,7 @@ class _ExpensesTabState extends State<ExpensesTab> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(DateFormat('EEE, dd MMM').format(DateTime.parse(entry.key)),
+                              Text(fmtDay(DateTime.parse(entry.key)),
                                   style: TextStyle(fontWeight: FontWeight.w600, color: cs.primary)),
                               Text(money(entry.value.fold(0.0, (s, e) => s + e.amount)),
                                   style: TextStyle(color: cs.primary)),
@@ -128,7 +126,7 @@ class _ExpensesTabState extends State<ExpensesTab> {
                         for (final e in entry.value)
                           ListTile(
                             leading: CircleAvatar(child: Text(catEmoji(e.category))),
-                            title: Text(e.category),
+                            title: Text(catLabel(e.category)),
                             subtitle: e.note.isEmpty ? null : Text(e.note),
                             trailing: Text(money(e.amount), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                             onTap: () => Navigator.push(
@@ -136,10 +134,9 @@ class _ExpensesTabState extends State<ExpensesTab> {
                             onLongPress: () => _confirmDelete(e),
                           ),
                       ],
-                      const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Text('Tip: edit ke liye tap karo, delete ke liye long-press.',
-                            textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(t('tip_edit'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12)),
                       ),
                     ],
                   );

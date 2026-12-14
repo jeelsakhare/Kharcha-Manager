@@ -9,13 +9,14 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 import 'db.dart';
+import 'l10n.dart';
 
 class ExportService {
   static Future<void> exportMonth(BuildContext ctx, int y, int m, {required bool pdf}) async {
     final list = await AppDb.I.expensesForMonth(y, m);
     if (!ctx.mounted) return;
     if (list.isEmpty) {
-      ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content: Text('Is month me koi kharcha nahi hai')));
+      ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(t('no_exp_month'))));
       return;
     }
     await _run(ctx, '${monthNames[m - 1]} $y', 'Kharcha_$y-${m.toString().padLeft(2, '0')}', list, pdf);
@@ -25,7 +26,7 @@ class ExportService {
     final list = await AppDb.I.allExpenses();
     if (!ctx.mounted) return;
     if (list.isEmpty) {
-      ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content: Text('Abhi koi data nahi hai')));
+      ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(t('no_data_all'))));
       return;
     }
     await _run(ctx, 'All Data', 'Kharcha_All_Data', list, pdf);
@@ -123,21 +124,21 @@ class ExportService {
       context: ctx,
       builder: (c) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(title: Text(name, style: const TextStyle(fontWeight: FontWeight.bold)), subtitle: const Text('File ready hai')),
+          ListTile(title: Text(name, style: const TextStyle(fontWeight: FontWeight.bold)), subtitle: Text(t('file_ready'))),
           ListTile(
             leading: const Icon(Icons.download),
-            title: const Text('Phone mein save karo'),
+            title: Text(t('save_phone')),
             onTap: () async {
               Navigator.pop(c);
               final p = await FilePicker.platform.saveFile(dialogTitle: 'Save', fileName: name, bytes: bytes);
               if (p != null && ctx.mounted) {
-                ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content: Text('Save ho gayi ✅')));
+                ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(t('saved'))));
               }
             },
           ),
           ListTile(
             leading: const Icon(Icons.share),
-            title: const Text('Share karo (WhatsApp / Drive / Gmail)'),
+            title: Text(t('share_opt')),
             onTap: () async {
               Navigator.pop(c);
               final dir = await getTemporaryDirectory();

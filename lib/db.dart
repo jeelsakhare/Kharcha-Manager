@@ -79,6 +79,20 @@ class AppDb {
     });
   }
 
+  // ---------- settings (language etc.) ----------
+  Future<String?> getSetting(String k) async {
+    final d = await db;
+    await d.execute('CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT)');
+    final r = await d.query('settings', where: 'k=?', whereArgs: [k]);
+    return r.isEmpty ? null : r.first['v'] as String?;
+  }
+
+  Future<void> setSetting(String k, String v) async {
+    final d = await db;
+    await d.execute('CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT)');
+    await d.insert('settings', {'k': k, 'v': v}, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
   // ---------- categories ----------
   Future<List<String>> categories() async {
     final d = await db;
